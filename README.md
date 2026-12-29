@@ -9,7 +9,8 @@ A redesigned, browser-first quiz and assessment portal, derived from CampusQuiz.
 - Select **Try demo** for a fictional student account. Take a practice assessment, then visit the student profile to review results, scores, and history.
 - Select **Faculty** and **Open demo** to explore the examination builder, question bank, dashboard and settings.
 - Faculty AI settings support your own Gemini or OpenRouter key and model selection. AI is optional; use free models and stay within your provider's free quota. No paid API keys are included.
-- Responsive layouts, dark mode, transitions, and reduced-motion support.
+- Responsive layouts, a compact faculty sidebar, simplified API setup (provider → API key → exact model ID), dark mode, transitions, and reduced-motion support.
+- Campus photo supplied by the project owner. College emblem from the institution’s [official website](https://avanthienggcollege.ac.in/), used for identification; this is a student project preview, not an official examination portal.
 
 ## Hosting and privacy
 

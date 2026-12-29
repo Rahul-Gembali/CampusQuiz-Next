@@ -1,6 +1,6 @@
 // Cache only static app assets. Student profiles, submissions and API traffic must bypass this cache.
-const CACHE_NAME = 'campusquiz-next-ai-v4';
-const shell = ['./', './index.html', './portal.css', './assets/campus.webp', './assets/dm-sans.ttf'];
+const CACHE_NAME = 'campusquiz-next-ai-v5';
+const shell = ['./', './index.html', './portal.css?v=5', './assets/campus-real.webp', './assets/college-logo.png', './assets/dm-sans.ttf'];
 const libraries = [
   'https://cdn.tailwindcss.com',
   'https://unpkg.com/lucide@latest',

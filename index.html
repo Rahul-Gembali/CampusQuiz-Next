@@ -426,7 +426,7 @@
     i[data-lucide="check-circle"]:empty::before { content: "✔"; }
     i[data-lucide="trash-2"]:empty::before { content: "🗑"; }
   </style>
-  <link rel="stylesheet" href="./portal.css">
+  <link rel="stylesheet" href="./portal.css?v=5">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-red-800 selection:text-white transition-colors duration-150">
 
@@ -435,7 +435,7 @@
   <!-- ========================================================================= -->
   <header class="mast">
     <div class="mast-wrap">
-      <div class="wordmark"><span><i data-lucide="graduation-cap"></i></span>CampusQuiz<span id="demoModeBadge" class="hidden">Demo</span></div>
+      <div class="wordmark"><span class="college-emblem"><img src="./assets/college-logo.png" alt="Avanthi College emblem" width="1274" height="196"></span>CampusQuiz<span id="demoModeBadge" class="hidden">Demo</span></div>
       <nav aria-label="Portals">
         <button id="btnNavStudent" class="bg-red-800" onclick="CampusQuiz.switchView('student-auth')"><i data-lucide="user-round"></i>Student</button>
         <button id="btnNavFaculty" onclick="CampusQuiz.promptFacultyMode()"><i data-lucide="landmark"></i>Faculty</button>
@@ -482,16 +482,16 @@
 
 
       <div class="portal-shell">
-        <aside class="campus">
+        <aside class="campus" aria-label="Photograph of Avanthi Institute campus">
           <div>
-            <h2>Avanthi Institute of<br>Engineering &amp; Technology</h2>
-            <p><i data-lucide="map-pin"></i> Visakhapatnam, Andhra Pradesh</p>
+            <h2>Avanthi Institute of Engineering &amp; Technology</h2>
+            <p><i data-lucide="map-pin"></i> Makavarapalem, Andhra Pradesh</p>
           </div>
         </aside>
         <div class="auth-content">
           <div id="studentAuthFormsCard">
             <h1 id="authHeading">Welcome back</h1>
-            <p id="authSubtitle">Explore practice exams and results. This public demo stores data on this device only.</p>
+            <p id="authSubtitle">Sign in to take practice exams and view your results.</p>
             <div class="account-tabs">
               <button id="tabBtnStudentLogin" class="bg-red-800" onclick="CampusQuiz.switchStudentAuthTab('login')">Sign in</button>
               <button id="tabBtnStudentRegister" onclick="CampusQuiz.switchStudentAuthTab('register')">Register</button>
@@ -503,8 +503,8 @@
                 AIET
               </span>
               <div>
-                <span class="font-semibold text-slate-800 dark:text-zinc-200">Try a demo student:</span>
-                <span class="font-mono text-slate-600 dark:text-zinc-400 ml-1">Sample profile, saved locally</span>
+                <span class="font-semibold text-slate-800 dark:text-zinc-200">Try a sample student</span>
+                <span class="font-mono text-slate-600 dark:text-zinc-400 ml-1">No account required</span>
               </div>
             </div>
             <button 
@@ -719,8 +719,8 @@
           </div>
           <div class="student-actions">
             <a class="quiet results-link" href="#myStats" onclick="event.preventDefault(); document.getElementById('myStats').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})"><i data-lucide="list-checks"></i>Results</a>
-            <button class="quiet" onclick="CampusQuiz.openStudentProfile()"><i data-lucide="pencil"></i>Edit profile</button>
-            <button class="quiet" onclick="CampusQuiz.logoutStudent()"><i data-lucide="log-out"></i>Sign out</button>
+            <button class="quiet profile-utility" aria-label="Edit profile" title="Edit profile" onclick="CampusQuiz.openStudentProfile()"><i data-lucide="pencil"></i><span>Edit profile</span></button>
+            <button class="quiet profile-utility" aria-label="Sign out" title="Sign out" onclick="CampusQuiz.logoutStudent()"><i data-lucide="log-out"></i><span>Sign out</span></button>
           </div>
         </div>
         <div class="student-grid">
@@ -1090,15 +1090,19 @@
       <div class="faculty-intro">
         <h1>Faculty workspace</h1>
         <div class="student-actions">
-          <button class="quiet" id="fNavSettings" onclick="CampusQuiz.switchFacultyTab('settings')"><i data-lucide="settings"></i>Settings</button>
-          <button class="quiet" onclick="CampusQuiz.lockFacultyMode()"><i data-lucide="lock"></i>Lock</button>
+          <button class="quiet utility-icon" id="fNavSettings" aria-label="Settings" title="Settings" onclick="CampusQuiz.switchFacultyTab('settings')"><i data-lucide="settings"></i></button>
+          <button class="quiet utility-icon" aria-label="Lock faculty workspace" title="Lock faculty workspace" onclick="CampusQuiz.lockFacultyMode()"><i data-lucide="lock"></i></button>
         </div>
       </div>
       <!-- Faculty Sub-Navigation Tabs Strip -->
-      <div class="faculty-tabs">
+      <nav class="faculty-tabs" aria-label="Faculty navigation">
         <button id="fNavDashboard" onclick="CampusQuiz.switchFacultyTab('dashboard')" class="px-3.5 py-2 rounded-lg bg-red-800 text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>Overview</span>
+        </button>
+        <button id="fNavStudio" onclick="CampusQuiz.switchFacultyTab('studio')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i>
+          <span>Quiz studio</span>
         </button>
         <button id="fNavIngest" onclick="CampusQuiz.switchFacultyTab('ingest')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
           <i data-lucide="file-up" class="w-4 h-4"></i>
@@ -1109,28 +1113,24 @@
           <span>Excerpts</span>
           <span id="badgeActiveChunks" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-blue-500/20 text-blue-400 font-mono">0</span>
         </button>
-        <button id="fNavSubmissions" onclick="CampusQuiz.switchFacultyTab('submissions')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
-          <i data-lucide="database" class="w-4 h-4"></i>
-          <span>Gradebook</span>
-        </button>
-        <button id="fNavPrng" onclick="CampusQuiz.switchFacultyTab('prng')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
-          <i data-lucide="binary" class="w-4 h-4"></i>
-          <span>Shuffle</span>
-        </button>
-        <button id="fNavStudio" onclick="CampusQuiz.switchFacultyTab('studio')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
-          <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i>
-          <span>Quiz studio</span>
-        </button>
         <button id="fNavCurator" onclick="CampusQuiz.switchFacultyTab('curator')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
           <i data-lucide="list-checks" class="w-4 h-4 text-emerald-400"></i>
           <span>Publish</span>
           <span id="badgeCuratedCount" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 font-mono">0</span>
         </button>
+        <button id="fNavSubmissions" onclick="CampusQuiz.switchFacultyTab('submissions')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>Gradebook</span>
+        </button>
         <button id="fNavBlueprint" onclick="CampusQuiz.switchFacultyTab('blueprint')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
           <i data-lucide="file-code-2" class="w-4 h-4"></i>
           <span>Blueprint</span>
         </button>
-      </div>
+        <button id="fNavPrng" onclick="CampusQuiz.switchFacultyTab('prng')" class="px-3.5 py-2 rounded-lg text-zinc-400 hover:text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0">
+          <i data-lucide="binary" class="w-4 h-4"></i>
+          <span>Shuffle</span>
+        </button>
+      </nav>
 
       <!-- ------------------------------------------------------------------- -->
       <!-- FACULTY SUBTAB 1: COMMAND DASHBOARD OVERVIEW (COMPONENT A)          -->
@@ -2291,161 +2291,84 @@
       <!-- ------------------------------------------------------------------- -->
       <!-- FACULTY SUBTAB 7: SETTINGS & PASSKEY MANAGEMENT                     -->
       <!-- ------------------------------------------------------------------- -->
-      <div id="facultySubTabSettings" class="space-y-6 hidden">
-        
-        <!-- Flaws 1 & 16: Institutional Lab & Environment Controls -->
-        <div class="bg-surface-900 border border-surface-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-3">
-          <div class="border-b border-surface-800 pb-3">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200 flex items-center gap-2 font-mono">
-              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
-              <span>Device settings</span>
-            </h2>
-            <p class="text-xs text-zinc-400 mt-1">Keep public computer mode enabled on shared devices.</p>
+
+      <div id="facultySubTabSettings" class="hidden settings-page">
+        <div class="settings-heading"><h2>Settings</h2><p>Manage your AI providers and device preferences.</p></div>
+        <section class="settings-card" aria-labelledby="aiSettingsHeading">
+          <div class="settings-card-head">
+            <div><h3 id="aiSettingsHeading"><i data-lucide="sparkles"></i> AI connection</h3>
+            <p>Choose a provider, enter your key, then enter the exact model ID.</p></div>
+            <span id="aiConfigStatus" role="status" class="ai-status">No key saved</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <label class="flex items-start gap-3 p-3 rounded-lg bg-surface-950 border border-surface-800 cursor-pointer hover:border-surface-700 transition-colors">
-              <input type="checkbox" id="toggleDemoMode" onchange="CampusQuiz.setDemoMode(this.checked)" class="mt-1 rounded text-red-600 focus:ring-red-600">
-              <div>
-                <div class="font-semibold text-xs text-zinc-200">Public demo mode</div>
-                <div class="text-[11px] text-zinc-400 mt-0.5">Local sample assessments only. No institution authentication or cloud sync.</div>
-              </div>
-            </label>
-            <label class="flex items-start gap-3 p-3 rounded-lg bg-surface-950 border border-surface-800 cursor-pointer hover:border-surface-700 transition-colors">
-              <input type="checkbox" id="cfgPublicComputerMode" onchange="CampusQuiz.togglePublicComputerMode(this.checked)" class="mt-1 rounded text-red-600 focus:ring-red-600">
-              <div>
-                <div class="font-semibold text-xs text-zinc-200">Public Lab Computer Protection</div>
-                <div class="text-[11px] text-zinc-400 mt-0.5">Store AI keys in volatile session memory only. Keys are completely purged from the machine upon tab closure.</div>
-              </div>
-            </label>
-          </div>
-        </div>
-        
-        
-        <!-- Tri-Slot AI Configuration Panel (Phase 4 & Phase 7) -->
-        <div class="bg-surface-900 border border-surface-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-6">
-          <div class="border-b border-surface-800 pb-4">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <i data-lucide="cpu" class="w-5 h-5 text-blue-400"></i>
-                <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200">
-                  AI providers
-                </h2>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 font-bold">
-                Local-Only Storage
-              </span>
-            </div>
-            <p class="text-xs text-zinc-400 mt-1">
-              Choose Gemini or OpenRouter and paste your own key under Quiz generation. Requests send your material and key to the selected provider. Use a free-tier account to avoid charges. Keys are readable in this browser.
-            </p>
-          </div>
-
-          <!-- Single-Key Toggle -->
-          <div class="p-3 rounded-lg bg-surface-950 border border-surface-800 flex items-center justify-between">
-            <label class="text-xs font-mono text-zinc-300 flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="cfgSingleKeyToggle" onchange="CampusQuiz.toggleSingleKeyMode(this.checked)" class="rounded border-surface-700 text-blue-600 focus:ring-0">
-              <span>Use the quiz provider and key for image analysis too</span>
-            </label>
-            <span class="text-[10px] font-mono text-zinc-500">Audio uses a separate key</span>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <!-- Slot 2: Quiz Generation AI -->
-            <div class="p-4 rounded-xl bg-surface-950 border border-surface-800 space-y-3" id="slotGeneratorContainer">
-              <div class="flex items-center justify-between border-b border-surface-800 pb-2">
-                <span class="text-xs font-bold text-emerald-400 font-mono uppercase">Quiz generation</span>
-                <span class="text-[10px] text-zinc-500 font-mono">Text</span>
-              </div>
-
-              <div>
-                <label for="cfgGeneratorProvider" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Provider</label>
-                <select id="cfgGeneratorProvider" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs text-white font-mono cursor-pointer" onchange="CampusQuiz.onGeneratorProviderChange(this.value)">
-                  <option value="openrouter" selected>OpenRouter</option>
-                  <option value="gemini">Google Gemini</option>
-                  <option value="nvidia">NVIDIA NIM</option>
-                  <option value="custom">OpenAI</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="cfgGeneratorModel" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Model ID</label>
-                <input type="text" id="cfgGeneratorModel" value="openrouter/free" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs font-mono text-white">
-              </div>
-
-              <div>
-                <label for="cfgGeneratorKey" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Quiz API key</label>
-                <div class="relative">
-                  <input type="password" id="cfgGeneratorKey" placeholder="Paste API key" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs font-mono text-white pr-9">
-                  <button type="button" onclick="CampusQuiz.togglePasswordVisibility('cfgGeneratorKey')" class="absolute right-2.5 top-2.5 text-zinc-500 hover:text-white text-xs cursor-pointer">
-                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  </button>
+          <div id="slotGeneratorContainer" class="generator-form">
+            <h4>Quiz generation</h4>
+            
+              <div class="provider-fields">
+                <div class="provider-field">
+                  <label for="cfgGeneratorProvider">Provider</label>
+                  <select id="cfgGeneratorProvider" onchange="CampusQuiz.onGeneratorProviderChange(this.value)"><option value="openrouter" selected>OpenRouter</option><option value="gemini">Google Gemini</option><option value="nvidia">NVIDIA NIM</option><option value="custom">OpenAI</option></select>
                 </div>
-              </div>
-            </div>
-
-            <!-- Optional image analysis -->
-            <div id="slotExtractorContainer" class="p-4 rounded-xl bg-surface-950 border border-surface-800 space-y-3">
-              <div class="flex items-center justify-between border-b border-surface-800 pb-2">
-                <span class="text-xs font-bold text-blue-400 font-mono uppercase">Image analysis</span>
-                <span class="text-[10px] text-zinc-500 font-mono">Optional</span>
-              </div>
-
-              <div>
-                <label for="cfgExtractorProvider" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Provider</label>
-                <select id="cfgExtractorProvider" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs text-white font-mono cursor-pointer" onchange="CampusQuiz.onExtractorProviderChange(this.value)">
-                  <option value="openrouter" selected>OpenRouter</option>
-                  <option value="gemini">Google Gemini</option>
-                  <option value="custom">OpenAI</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="cfgExtractorModel" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Model ID</label>
-                <input type="text" id="cfgExtractorModel" value="openrouter/free" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs font-mono text-white">
-              </div>
-
-              <div>
-                <label for="cfgExtractorKey" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Image API key</label>
-                <div class="relative">
-                  <input type="password" id="cfgExtractorKey" placeholder="Paste API key" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs font-mono text-white pr-9">
-                  <button type="button" onclick="CampusQuiz.togglePasswordVisibility('cfgExtractorKey')" class="absolute right-2.5 top-2.5 text-zinc-500 hover:text-white text-xs cursor-pointer">
-                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  </button>
+                <div class="provider-field">
+                  <label for="cfgGeneratorKey">API key</label>
+                  <div class="key-field">
+                    <input id="cfgGeneratorKey" type="password" placeholder="Paste your API key" autocomplete="off" autocapitalize="none" spellcheck="false">
+                    <button type="button" aria-label="Show or hide API key" class="utility-icon" onclick="CampusQuiz.togglePasswordVisibility('cfgGeneratorKey')"><i data-lucide="eye"></i></button>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <!-- Transcription -->
-            <div class="p-4 rounded-xl bg-surface-950 border border-surface-800 space-y-3" id="slotTranscriberContainer">
-              <div class="flex items-center justify-between border-b border-surface-800 pb-2">
-                <span class="text-xs font-bold text-amber-400 font-mono uppercase">Transcription</span>
-                <span class="text-[10px] text-zinc-500 font-mono">OpenAI Whisper v3</span>
-              </div>
-
-              <div>
-                <label for="cfgTranscriberProvider" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Provider & Endpoint</label>
-                <select id="cfgTranscriberProvider" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs text-white font-mono cursor-pointer" onchange="CampusQuiz.onTranscriberProviderChange(this.value)">
-                  <option value="openrouter" selected>OpenRouter (Whisper-Large-v3)</option>
-                  <option value="openai">OpenAI Official (whisper-1)</option>
-                  <option value="custom">Custom Audio Endpoint</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="cfgTranscriberModel" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Model ID</label>
-                <input type="text" id="cfgTranscriberModel" value="openai/whisper-large-v3" class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs font-mono text-white">
-              </div>
-
-              <div>
-                <label for="cfgTranscriberKey" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Transcriber API Key</label>
-                <div class="relative">
-                  <input type="password" id="cfgTranscriberKey" placeholder="sk-or-... or sk-..." class="w-full bg-surface-900 border border-surface-800 rounded-lg p-2 text-xs font-mono text-white pr-9">
-                  <button type="button" onclick="CampusQuiz.togglePasswordVisibility('cfgTranscriberKey')" class="absolute right-2.5 top-2.5 text-zinc-500 hover:text-white text-xs cursor-pointer">
-                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  </button>
+                <div class="provider-field">
+                  <label for="cfgGeneratorModel">Model ID <a class="model-catalog" id="cfgGeneratorCatalog" href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">Browse models <i data-lucide="external-link"></i></a></label>
+                  <input type="text" id="cfgGeneratorModel" value="openrouter/free" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Enter the exact model ID">
                 </div>
               </div>
 
+            <p class="settings-hint"><i data-lucide="info"></i> Use a free model and stay within the provider’s free quota. Your material and API key go to the selected provider; keys are readable in this browser.</p>
+          </div>
+          <label class="share-key">
+            <input type="checkbox" id="cfgSingleKeyToggle" onchange="CampusQuiz.toggleSingleKeyMode(this.checked)">
+            <span><strong>Use the same connection for image analysis</strong><small>Choose a model that supports images.</small></span>
+          </label>
+          <details id="slotExtractorContainer" class="settings-disclosure">
+            <summary><i data-lucide="scan-line"></i><span>Image analysis <small>Optional separate provider</small></span><i data-lucide="chevron-down" class="disclosure-chevron"></i></summary>
+            <div class="disclosure-content">
+              <div class="provider-fields">
+                <div class="provider-field">
+                  <label for="cfgExtractorProvider">Provider</label>
+                  <select id="cfgExtractorProvider" onchange="CampusQuiz.onExtractorProviderChange(this.value)"><option value="openrouter" selected>OpenRouter</option><option value="gemini">Google Gemini</option><option value="custom">OpenAI</option></select>
+                </div>
+                <div class="provider-field">
+                  <label for="cfgExtractorKey">API key</label>
+                  <div class="key-field">
+                    <input id="cfgExtractorKey" type="password" placeholder="Paste your API key" autocomplete="off" autocapitalize="none" spellcheck="false">
+                    <button type="button" aria-label="Show or hide API key" class="utility-icon" onclick="CampusQuiz.togglePasswordVisibility('cfgExtractorKey')"><i data-lucide="eye"></i></button>
+                  </div>
+                </div>
+                <div class="provider-field">
+                  <label for="cfgExtractorModel">Model ID <a class="model-catalog" id="cfgExtractorCatalog" href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">Browse models <i data-lucide="external-link"></i></a></label>
+                  <input type="text" id="cfgExtractorModel" value="openrouter/free" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Enter the exact model ID">
+                </div>
+              </div>
+</div>
+          </details>
+          <details id="slotTranscriberContainer" class="settings-disclosure">
+            <summary><i data-lucide="audio-lines"></i><span>Audio transcription <small>Optional separate provider</small></span><i data-lucide="chevron-down" class="disclosure-chevron"></i></summary>
+            <div class="disclosure-content">
+              <div class="provider-fields">
+                <div class="provider-field">
+                  <label for="cfgTranscriberProvider">Provider</label>
+                  <select id="cfgTranscriberProvider" onchange="CampusQuiz.onTranscriberProviderChange(this.value)"><option value="openrouter" selected>OpenRouter</option><option value="openai">OpenAI</option></select>
+                </div>
+                <div class="provider-field">
+                  <label for="cfgTranscriberKey">API key</label>
+                  <div class="key-field">
+                    <input id="cfgTranscriberKey" type="password" placeholder="Paste your API key" autocomplete="off" autocapitalize="none" spellcheck="false">
+                    <button type="button" aria-label="Show or hide API key" class="utility-icon" onclick="CampusQuiz.togglePasswordVisibility('cfgTranscriberKey')"><i data-lucide="eye"></i></button>
+                  </div>
+                </div>
+                <div class="provider-field">
+                  <label for="cfgTranscriberModel">Model ID <a class="model-catalog" id="cfgTranscriberCatalog" href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">Browse models <i data-lucide="external-link"></i></a></label>
+                  <input type="text" id="cfgTranscriberModel" value="openai/whisper-large-v3" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Enter the exact model ID">
+                </div>
+              </div>
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label for="cfgTranscriberLang" class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Language</label>
@@ -2469,21 +2392,48 @@
                   </select>
                 </div>
               </div>
-            </div>
+</div>
+          </details>
+          <div class="settings-actions">
+            <button type="button" class="quiet" onclick="CampusQuiz.clearAllApiKeys()"><i data-lucide="trash-2"></i>Clear keys</button>
+            <button type="button" class="save-settings" onclick="CampusQuiz.saveFacultyApiConfig()"><i data-lucide="check"></i>Save AI settings</button>
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <button type="button" onclick="CampusQuiz.clearAllApiKeys()" class="px-3.5 py-2 rounded-lg bg-red-950/40 hover:bg-red-900/40 border border-red-800/40 text-red-300 text-xs font-mono transition-colors cursor-pointer">
-              Clear All Saved Keys
-            </button>
-            <button type="button" onclick="CampusQuiz.saveFacultyApiConfig()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer transition-colors shadow-lg shadow-blue-600/10">
-              Save AI settings
-            </button>
+        </section>
+        <details class="settings-disclosure settings-extra">
+          <summary><i data-lucide="shield-check"></i><span>Device &amp; privacy</span><i data-lucide="chevron-down" class="disclosure-chevron"></i></summary>
+          <div class="disclosure-content">        <!-- Flaws 1 & 16: Institutional Lab & Environment Controls -->
+        <div class="bg-surface-900 border border-surface-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-3">
+          <div class="border-b border-surface-800 pb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200 flex items-center gap-2 font-mono">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
+              <span>Device settings</span>
+            </h2>
+            <p class="text-xs text-zinc-400 mt-1">Keep public computer mode enabled on shared devices.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <label class="flex items-start gap-3 p-3 rounded-lg bg-surface-950 border border-surface-800 cursor-pointer hover:border-surface-700 transition-colors">
+              <input type="checkbox" id="toggleDemoMode" onchange="CampusQuiz.setDemoMode(this.checked)" class="mt-1 rounded text-red-600 focus:ring-red-600">
+              <div>
+                <div class="font-semibold text-xs text-zinc-200">Public demo mode</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Local sample assessments only. No institution authentication or cloud sync.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-lg bg-surface-950 border border-surface-800 cursor-pointer hover:border-surface-700 transition-colors">
+              <input type="checkbox" id="cfgPublicComputerMode" onchange="CampusQuiz.togglePublicComputerMode(this.checked)" class="mt-1 rounded text-red-600 focus:ring-red-600">
+              <div>
+                <div class="font-semibold text-xs text-zinc-200">Public Lab Computer Protection</div>
+                <div class="text-[11px] text-zinc-400 mt-0.5">Store AI keys in this tab’s session rather than persistent browser storage.</div>
+              </div>
+            </label>
           </div>
         </div>
-
         
-        <!-- Optional Zero-Cost Cloud Webhook Sink (Phase 6 Component C) -->
+        
+</div>
+        </details>
+        <details class="settings-disclosure settings-extra">
+          <summary><i data-lucide="cloud"></i><span>Result webhook <small>Optional</small></span><i data-lucide="chevron-down" class="disclosure-chevron"></i></summary>
+          <div class="disclosure-content">        <!-- Optional Zero-Cost Cloud Webhook Sink (Phase 6 Component C) -->
         <div class="bg-surface-900 border border-surface-800 rounded-xl p-5 sm:p-6 shadow-xl space-y-4">
           <div class="border-b border-surface-800 pb-3">
             <div class="flex items-center justify-between">
@@ -2498,7 +2448,7 @@
               </span>
             </div>
             <p class="text-xs text-zinc-400 mt-1">
-              Automatically stream student examination results in real-time to your free Google Sheets (via Apps Script) or Supabase PostgreSQL database. Submissions are always saved locally first.
+              Optional: send fictional demo results to a webhook you configure. Built-in Supabase synchronization is disabled in this preview.
             </p>
           </div>
 
@@ -2545,32 +2495,9 @@
           </div>
         </div>
 
-        <div class="bg-surface-900 border border-surface-800 rounded-xl p-5 sm:p-6 shadow-xl max-w-xl">
-          <div class="border-b border-surface-800 pb-3 mb-4">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200 flex items-center gap-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
-              Local demo only
-            </h2>
-            <p class="text-xs text-zinc-400 mt-1">Institution authentication is disabled in this public preview.</p>
-          </div>
-
-          <form hidden onsubmit="event.preventDefault(); CampusQuiz.updatePasskey();" class="space-y-3">
-            <div>
-              <label for="cfgCurrentPasskey" class="block text-xs font-mono uppercase text-zinc-400 mb-1">Current Passkey</label>
-              <input type="password" id="cfgCurrentPasskey" required class="w-full bg-surface-950 border border-surface-800 rounded-lg px-3 py-2 text-sm text-white font-mono">
-            </div>
-            <div>
-              <label for="cfgNewPasskey" class="block text-xs font-mono uppercase text-zinc-400 mb-1">New Security Passkey</label>
-              <input type="password" id="cfgNewPasskey" required minlength="4" class="w-full bg-surface-950 border border-surface-800 rounded-lg px-3 py-2 text-sm text-white font-mono">
-            </div>
-            <div id="cfgPasskeyFeedback" class="text-xs font-mono hidden"></div>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">
-              Update Faculty Passkey
-            </button>
-          </form>
-        </div>
-
-
+</div>
+        </details>
+        <div id="cfgPasskeyFeedback" hidden></div>
       </div>
 
     </section>
@@ -3308,19 +3235,20 @@
   </div>
 
   <!-- Modal 2: Faculty Mode Passkey Gate (Component A) -->
-  <div role="dialog" aria-modal="true" aria-label="Faculty sign in" id="modalFacultyGate" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div role="dialog" aria-modal="true" aria-label="Faculty demo" id="modalFacultyGate" onclick="if(event.target===this) CampusQuiz.closeFacultyGate()" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#121215] border border-slate-200 dark:border-surface-800 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 flex items-center justify-center text-red-800 dark:text-red-400 shrink-0">
           <i data-lucide="key" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Faculty demo</h3>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Faculty workspace</h3>
           <p class="text-xs text-slate-500 dark:text-zinc-400">Avanthi Institute of Engineering & Technology</p>
         </div>
       </div>
 
-      <!-- Quick Fill Universal Demo Banner for Faculty Evaluators -->
+      <button type="button" class="gate-close quiet utility-icon" aria-label="Close faculty dialog" title="Close" onclick="CampusQuiz.closeFacultyGate()"><i data-lucide="x"></i></button>
+      <!-- Local faculty demo -->
       <div id="facultyDemoBanner" class="hidden p-2.5 rounded-lg bg-slate-50 dark:bg-surface-950 border border-slate-200 dark:border-surface-800 flex items-center justify-between gap-2 text-xs font-mono">
         <div>
           <span class="font-bold text-slate-800 dark:text-zinc-200">Explore faculty tools:</span>
@@ -5737,13 +5665,14 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         pinInput.value = '';
         errorMsg.classList.add('hidden');
         modal.classList.remove('hidden');
-        pinInput.focus();
+        document.querySelector("#facultyDemoBanner button")?.focus();
 
         if (window.lucide) lucide.createIcons();
       }
 
       function closeFacultyGate() {
         document.getElementById('modalFacultyGate').classList.add('hidden');
+        document.getElementById('btnNavFaculty')?.focus();
       }
 
       let facultyPinFailedAttempts = 0;
@@ -5855,15 +5784,17 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
             panel.classList.toggle('block', t === tabKey);
           }
           if (btn) {
+            btn.setAttribute("aria-current", t === tabKey ? "page" : "false");
             if (t === tabKey) {
-              btn.className = t === 'settings' ? "quiet selected" : "px-3.5 py-2 rounded-lg bg-red-800 text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0 font-semibold shadow-sm";
+              btn.className = t === 'settings' ? "quiet utility-icon selected" : "px-3.5 py-2 rounded-lg bg-red-800 text-white flex items-center gap-2 transition-colors cursor-pointer shrink-0 font-semibold shadow-sm";
             } else {
-              btn.className = t === 'settings' ? "quiet" : "px-3.5 py-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-850 flex items-center gap-2 transition-colors cursor-pointer shrink-0";
+              btn.className = t === 'settings' ? "quiet utility-icon" : "px-3.5 py-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-850 flex items-center gap-2 transition-colors cursor-pointer shrink-0";
             }
           }
         });
 
         if (tabKey === 'dashboard') renderFacultyDashboard();
+        if (tabKey === 'settings') refreshModelCatalogs();
         const activeButton = document.getElementById('fNav'+capitalize(tabKey));
         activeButton?.scrollIntoView?.({block:'nearest',inline:'nearest'});
         if (tabKey === 'submissions') renderResultsHub();
@@ -6511,7 +6442,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       function switchStudentAuthTab(tab) {
         const isLogin = tab === 'login';
         document.getElementById('authHeading').textContent = isLogin ? 'Welcome back' : 'Create account';
-        document.getElementById('authSubtitle').textContent = isLogin ? 'Explore practice exams and results. This public demo stores data on this device only.' : 'Use fictional details only. This is a public practice demo.';
+        document.getElementById('authSubtitle').textContent = isLogin ? 'Sign in to take practice exams and view your results.' : 'Use fictional details only. This is a public practice demo.';
         const tabLogin = document.getElementById('tabBtnStudentLogin');
         const tabReg = document.getElementById('tabBtnStudentRegister');
         const formLogin = document.getElementById('formStudentLogin');
@@ -8281,10 +8212,9 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
 
       function setupKeyboardNavigation() {
         window.addEventListener('keydown', (e) => {
-          // Unadvertised Developer Shortcut (Ctrl + Shift + Alt + D) to toggle Demo Mode securely
-          if (e.ctrlKey && e.shiftKey && e.altKey && (e.key === 'D' || e.key === 'd')) {
+          if (e.key === 'Escape' && !byId('modalFacultyGate').classList.contains('hidden')) {
             e.preventDefault();
-            setDemoMode(!isDemoMode());
+            closeFacultyGate();
             return;
           }
 
@@ -8419,7 +8349,6 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
             // Older single-key configurations could copy a Gemini key into the audio slot.
             if (parsed.singleKeyMode && !parsed.separateAudio) {
               if (parsed.transcriber?.provider !== 'openrouter') parsed.transcriber = {};
-              if (parsed.generator?.provider === 'gemini') parsed.generator.model = 'gemini-3.1-flash-lite';
             }
             if (parsed.extractor?.model === 'gemini-1.5-flash') parsed.extractor.model = 'gemini-3.1-flash-lite';
             state.aiConfig = {
@@ -8435,10 +8364,10 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
                 key: parsed.generator?.key || ''
               },
               transcriber: {
-                provider: parsed.transcriber?.provider || 'openrouter',
-                endpoint: parsed.transcriber?.endpoint || 'https://openrouter.ai/api/v1/audio/transcriptions',
-                model: parsed.transcriber?.model || 'openai/whisper-large-v3',
-                key: parsed.transcriber?.key || '',
+                provider: parsed.transcriber?.provider === 'custom' ? 'openrouter' : (parsed.transcriber?.provider || 'openrouter'),
+                endpoint: parsed.transcriber?.provider === 'openai' ? 'https://api.openai.com/v1/audio/transcriptions' : 'https://openrouter.ai/api/v1/audio/transcriptions',
+                model: parsed.transcriber?.provider === 'custom' ? 'openai/whisper-large-v3' : (parsed.transcriber?.model || 'openai/whisper-large-v3'),
+                key: parsed.transcriber?.provider === 'custom' ? '' : (parsed.transcriber?.key || ''),
                 language: parsed.transcriber?.language || '',
                 temperature: parsed.transcriber?.temperature !== undefined ? parsed.transcriber.temperature : '0.2'
               }
@@ -8486,6 +8415,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         if (transTemp) transTemp.value = state.aiConfig.transcriber.temperature;
 
         applySingleKeyModeUI(state.aiConfig.singleKeyMode);
+        refreshModelCatalogs();
         updateProviderLabel();
       }
 
@@ -8525,7 +8455,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
             if (!safeLocalStorageSet(STORAGE_FACULTY_CONFIG, JSON.stringify(state.aiConfig))) return;
           }
           showToast("AI Configuration Saved", isPublic 
-            ? "API credentials stored in temporary session memory (auto-purged on close)." 
+            ? "API settings saved for this browser tab." 
             : "Keys saved in this browser on this device.");
         } catch (e) {
           alert("Error saving API configuration to localStorage: " + e.message);
@@ -8548,7 +8478,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         localStorage.removeItem(STORAGE_FACULTY_CONFIG);
         try { sessionStorage.removeItem(STORAGE_FACULTY_CONFIG); } catch (e) {}
         updateProviderLabel();
-        showToast("Keys Purged", "All API credentials wiped cleanly from workstation memory.");
+        showToast("Keys Purged", "Saved API keys removed from this app’s browser storage.");
       }
 
       function toggleSingleKeyMode(enabled) {
@@ -8568,6 +8498,11 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       function updateProviderLabel() {
         const gen = state.aiConfig.generator;
         byId('studioProvider').textContent = gen.key ? gen.model : 'Choose an AI provider in Settings';
+        const status = byId('aiConfigStatus');
+        if (status) {
+          status.textContent = gen.key && gen.model ? 'Settings saved' : 'No key saved';
+          status.classList.toggle('configured', !!(gen.key && gen.model));
+        }
       }
 
       function togglePasswordVisibility(inputId) {
@@ -8581,6 +8516,19 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         }
       }
 
+      function refreshModelCatalogs() {
+        const urls = {openrouter:'https://openrouter.ai/models', gemini:'https://ai.google.dev/gemini-api/docs/models',
+          nvidia:'https://build.nvidia.com/models', custom:'https://platform.openai.com/docs/models',
+          openai:'https://platform.openai.com/docs/models'};
+        for (const slot of ['Generator','Extractor','Transcriber']) {
+          const link = byId('cfg'+slot+'Catalog');
+          const provider = byId('cfg'+slot+'Provider')?.value;
+          if (!link) continue;
+          const url = slot === 'Transcriber' && provider === 'custom' ? null : urls[provider];
+          link.hidden = !url;
+          if (url) link.href = url;
+        }
+      }
       function changeProvider(slot,provider) {
         // A key must never silently follow a provider change.
         byId('cfg'+slot+'Key').value = '';
@@ -8588,6 +8536,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           openrouter:'openrouter/free', gemini:'gemini-3.1-flash-lite',
           nvidia:'nvidia/nemotron-3.5-lightning', custom:'gpt-4o-mini'
         }[provider] || '';
+        refreshModelCatalogs();
       }
       function onExtractorProviderChange(provider) {
         changeProvider('Extractor',provider);
@@ -8605,7 +8554,8 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           modInput.value = 'whisper-1';
         } else if (provider === 'openrouter') {
           modInput.value = 'openai/whisper-large-v3';
-        }
+        } else { modInput.value = ''; }
+        refreshModelCatalogs();
       }
 
       // --- Component B: Pedagogical Difficulty Allocator (Hamilton-Hare / Largest Remainder) ---
@@ -11840,7 +11790,7 @@ Output Format Schema (STRICT JSON ONLY):
 
       function init() {
         applyDemoModeUI();
-        document.querySelectorAll?.('button[onclick*="togglePasswordVisibility"]').forEach(btn=>btn.setAttribute('aria-label','Show or hide password'));
+        document.querySelectorAll?.('button[onclick*="togglePasswordVisibility"]').forEach(btn=>btn.setAttribute('aria-label',btn.closest('.key-field') ? 'Show or hide API key' : 'Show or hide password'));
         try {
           const savedTheme = localStorage.getItem('campusquiz_next_theme');
           if (savedTheme === 'dark') {
