@@ -31,3 +31,14 @@ Open http://localhost:8000. No build step required.
 ## License
 
 MIT. See LICENSE. This repository is a separate preview; the original CampusQuiz repository is unchanged.
+
+## Offline classroom trial
+
+1. Open CampusQuiz online on each device first so the service worker can cache the exam UI. AI calls and PDF ingestion require connectivity.
+2. Schedule on the faculty device. Each schedule receives a fresh ID. Export the student .exam.json and matching private .key.json before changing questions. Only share the student file. Scheduling alone affects this browser only.
+3. On student devices import the exam. The app keeps an exam snapshot and saves answers locally. Reopen in the same browser and profile after an interruption. The earlier of the scheduled close and the attempt time limit applies.
+4. Download each result JSON and return it to faculty for import and key grading. Back up records before clearing site data. Only use fictional data for this preview. Local checksums cannot establish student identity or prevent deliberate changes.
+
+Completed attempts use IndexedDB with limited localStorage fallback. Optional HTTPS webhook delivery must be enabled and saved on the submitting device. Previously saved webhook settings require saving again. Requests start after a random delay of up to 8 seconds. Temporary failures retry with backoff while the app is open, including after reopening or reconnecting. Receivers must deduplicate by attemptId and only return HTTP success after saving. Older pending exports are not automatically forwarded. Never distribute tokens in student files.
+
+The compiled utilities and Lucide icons are bundled for offline use. The CSS uses Tailwind 3.4.17 and the icon subset uses Lucide 0.468.0. See assets/NOTICE.txt.

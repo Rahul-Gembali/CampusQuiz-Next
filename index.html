@@ -40,62 +40,9 @@
   <link rel="manifest" id="pwaManifestLink">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23991b1b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 10v6M2 10l10-5 10 5-10 5z'/%3E%3Cpath d='M6 12v5c3 3 9 3 12 0v-5'/%3E%3C/svg%3E">
   
-  <!-- Approved External CDNs: Tailwind CSS, Lucide Icons, and PDF.js -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
-  <script>
-    // Tailwind Custom Configuration (The Academic Crimson & Minimalist Slate System)
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            crimson: {
-              50: '#fff1f2',  // Soft Blush Rose (Selected option fill)
-              100: '#ffe4e6',
-              200: '#fecdd3', // Hairline pill border
-              300: '#fda4af',
-              400: '#f87171',
-              500: '#ef4444',
-              600: '#dc2626', // Active interactive crimson (Focus rings & selected borders)
-              700: '#b91c1c',
-              800: '#991b1b', // Primary academic crimson (College crest & primary CTAs)
-              900: '#881337',
-              950: '#4c0519',
-            },
-            brand: {
-              50: '#fff1f2',
-              100: '#ffe4e6',
-              200: '#fecdd3',
-              400: '#f87171',
-              500: '#ef4444',
-              600: '#dc2626',
-              700: '#b91c1c',
-              800: '#991b1b',
-              900: '#881337',
-            },
-            surface: {
-              50: '#ffffff',
-              100: '#f8fafc',
-              200: '#f1f5f9',
-              300: '#e2e8f0',
-              700: '#334155',
-              800: '#27272a',
-              850: '#18181b',
-              900: '#121215',
-              950: '#09090b',
-            }
-          },
-          fontFamily: {
-            sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="./assets/utilities.css?v=6">
+  <script src="./assets/icons.js?v=6"></script>
+  <script src="./journal.js?v=6"></script>
 
   <style>
     /* High Performance Academic Minimalist Dual-Theme Styling */
@@ -839,7 +786,7 @@
                   Topic: Pointer Arithmetic
                 </span>
               </div>
-              <span class="text-xs text-slate-500 dark:text-zinc-500 font-mono">1.0 Mark</span>
+              <span class="text-xs text-slate-500 dark:text-zinc-500 font-mono" data-mark-value>1 mark</span>
             </div>
 
             <div id="cardQuestionStem" class="text-base sm:text-lg text-slate-900 dark:text-zinc-100 font-medium leading-relaxed break-words overflow-hidden">
@@ -947,6 +894,8 @@
         <div class="bg-white dark:bg-[#121215] border border-slate-200 dark:border-surface-800 rounded-xl p-6 sm:p-8 text-center shadow-sm dark:shadow-xl surface-card">
           <p class="exam-code">Exam result</p>
           <h1 id="resultTitle"></h1>
+          <p role="status" id="receipt" class="mt-3 text-sm font-semibold"></p>
+          <button type="button" id="retrySend" hidden class="underline mt-2 text-sm" onclick="CampusQuiz.retrySend()">Retry delivery</button>
           <p class="text-sm mt-2">Avanthi Institute of Engineering &amp; Technology</p>
           <div class="mt-3 flex items-center justify-center">
             <span id="resIntegrityBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
@@ -2448,14 +2397,14 @@
               </span>
             </div>
             <p class="text-xs text-zinc-400 mt-1">
-              Optional: send fictional demo results to a webhook you configure. Built-in Supabase synchronization is disabled in this preview.
+              Optional: send fictional demo results to a webhook you configure. Save settings to enable delivery. The webhook stays out of exported files. Deduplicate by attemptId.
             </p>
           </div>
 
           <div class="p-3 rounded-lg bg-surface-950 border border-surface-800 flex items-center justify-between">
             <label class="text-xs font-mono text-zinc-300 flex items-center gap-2 cursor-pointer">
               <input type="checkbox" id="cfgWebhookToggle" onchange="CampusQuiz.toggleWebhookSink(this.checked)" class="rounded border-surface-700 text-blue-600 focus:ring-0">
-              <span>Enable Real-time Cloud Webhook Sync</span>
+              <span>Send results from this browser to an HTTPS webhook</span>
             </label>
             <span class="text-[10px] font-mono text-zinc-500">Includes 0-8s jitter + exponential backoff</span>
           </div>
@@ -2640,7 +2589,7 @@
           <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
           <div>
             <strong class="font-bold">Immutability Versioning Guard:</strong>
-            <span id="schedImmutabilityText">Existing student attempts detected. Deploying will create version v1.1 to protect existing gradebook records.</span>
+            <span id="schedImmutabilityText">Existing student attempts detected. Scheduling creates a new exam ID to protect existing gradebook records.</span>
           </div>
         </div>
       </div>
@@ -2791,7 +2740,7 @@
           <button type="button" onclick="CampusQuiz.closeExamScheduler()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-surface-800 dark:hover:bg-surface-700 text-slate-700 dark:text-zinc-300 text-xs font-medium cursor-pointer">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-lg bg-red-800 hover:bg-red-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-md shadow-red-900/10">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
-            <span>Confirm Schedule & Deploy Live</span>
+            <span>Schedule on this device</span>
           </button>
         </div>
       </form>
@@ -3453,10 +3402,7 @@
      */
     const CampusQuiz = (() => {
 
-      // Configure PDF.js Worker
-      if (window.pdfjsLib) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      }
+
 
       // -----------------------------------------------------------------------
       // 1. BUILT-IN ACADEMIC PILOT DATASET
@@ -3956,7 +3902,7 @@ int main() {
             console.warn("Storage quota exceeded. Pruning temporary material caches...");
             try {
               localStorage.removeItem('campusquiz_next_materials');
-              localStorage.removeItem('campusquiz_next_drafts');
+
               localStorage.setItem(key, value);
               return true;
             } catch (e2) {
@@ -4515,6 +4461,12 @@ int main() {
 
       async function processPdfFile(file) {
         if (!window.pdfjsLib) {
+          try {
+            window.pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+          } catch {}
+        }
+        if (!window.pdfjsLib) {
           alert("PDF.js library is currently loading. Please check internet connection or retry in a few seconds.");
           return;
         }
@@ -4530,7 +4482,7 @@ int main() {
 
         try {
           const arrayBuffer = await file.arrayBuffer();
-          const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+          const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported:false });
           const pdfDoc = await loadingTask.promise;
           const numPages = pdfDoc.numPages;
 
@@ -5130,6 +5082,7 @@ Dynamic allocation using malloc returns void pointer. Always remember to check i
             };
 
             res = await fetch(endpoint, {
+            signal:AbortSignal.timeout(90000),
               method: 'POST',
               headers,
               body: JSON.stringify({
@@ -5157,6 +5110,7 @@ Dynamic allocation using malloc returns void pointer. Always remember to check i
             };
 
             res = await fetch(endpoint, {
+            signal:AbortSignal.timeout(90000),
               method: 'POST',
               headers,
               body: formData
@@ -5828,9 +5782,14 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       function persistActiveSession() {
         if (state.isSubmitted || !state.paper) return;
         try {
+          const k = activeKey();
+          if (state.snapshotId !== state.attemptId) {
+            localStorage.setItem(k+':exam',JSON.stringify({attemptId:state.attemptId,exam:PILOT_EXAM}));
+            state.snapshotId = state.attemptId;
+          }
           const sessionData = {
             student: state.student,
-            paper: state.paper,
+            attemptId:state.attemptId, finishing:state.finishing,
             startTime: state.startTime,
             deadlineTime: state.deadlineTime,
             studentAnswers: state.studentAnswers,
@@ -5838,70 +5797,54 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
             tabSwitchCount: state.tabSwitchCount,
             violationLog: state.violationLog,
             quizId: (state.loadedExam && state.loadedExam.id) || PILOT_EXAM.id,
-            loadedExam: state.loadedExam
+
           };
-          localStorage.setItem(STORAGE_ACTIVE_KEY, JSON.stringify(sessionData));
-        } catch (e) {
-          console.error("Session persistence error:", e);
+          localStorage.setItem(k,JSON.stringify(sessionData));
+          return true;
+        } catch {
+          showToast('Storage unavailable','Keep this tab open. Download your result after submitting.',false);
         }
       }
 
       function clearActiveSession() {
         document.getElementById('activeSessionBanner')?.classList.add('hidden');
         try {
-          localStorage.removeItem(STORAGE_ACTIVE_KEY);
+          localStorage.removeItem(activeKey());
+          localStorage.removeItem(activeKey()+':exam');
+          const old = JSON.parse(localStorage.getItem(STORAGE_ACTIVE_KEY));
+          if (old && normalizeRoll(old.student?.rollNo)===normalizeRoll(state.loggedStudent?.rollNo)) localStorage.removeItem(STORAGE_ACTIVE_KEY);
         } catch (e) {
           console.error("Clear session error:", e);
         }
       }
 
-      function checkActiveSession() {
-        try {
-          const raw = localStorage.getItem(STORAGE_ACTIVE_KEY);
-          if (!raw) return;
-          const session = JSON.parse(raw);
-          if (!session || !session.deadlineTime || !session.student) return;
-
-          // Bug 1: Restore loaded exam state across refresh
-          if (session.loadedExam) {
-            state.loadedExam = session.loadedExam;
-            PILOT_EXAM = session.loadedExam;
-          }
-
-          const remainingMs = session.deadlineTime - Date.now();
-          const banner = document.getElementById('activeSessionBanner');
-          if (banner) banner.classList.remove('hidden');
-
-          const rollInput = document.getElementById('inputRollNo');
-          const nameInput = document.getElementById('inputStudentName');
-          if (rollInput) rollInput.value = session.student.rollNo || '';
-          if (nameInput) nameInput.value = session.student.name || '';
-          validateAuthForm();
-
-          if (remainingMs > 0) {
-            resumeExam();
-          } else {
-            state.student = session.student;
-            state.paper = session.paper;
-            state.startTime = session.startTime;
-            state.deadlineTime = session.deadlineTime;
-            state.studentAnswers = session.studentAnswers || {};
-            state.tabSwitchCount = session.tabSwitchCount || 0;
-            state.violationLog = session.violationLog || [];
-            finalizeExamSubmission({ forcedSubmission: true, reason: "DEADLINE_EXPIRED" });
-          }
-        } catch (e) {
-          console.error("Check active session error:", e);
+      function activeKey() { return STORAGE_ACTIVE_KEY+':'+normalizeRoll(state.loggedStudent?.rollNo); }
+      function getSession() {
+        if (!state.loggedStudent) return null;
+        const k = activeKey();
+        const a = JSON.parse(localStorage.getItem(k) || localStorage.getItem(STORAGE_ACTIVE_KEY));
+        if (!a?.deadlineTime || normalizeRoll(a.student?.rollNo)!==normalizeRoll(state.loggedStudent.rollNo)) return null;
+        if (Journal.list().some(r=>normalizeRoll(r.rollNo)===normalizeRoll(a.student.rollNo) && r.quizId===a.quizId)) {
+          clearActiveSession();
+          return null;
         }
+        if (!a.paper) {
+          const snap = JSON.parse(localStorage.getItem(k+':exam'));
+          if (!snap || snap.attemptId!==a.attemptId) throw new Error('Missing exam snapshot');
+          a.loadedExam = snap.exam;
+          a.paper = generateDeterministicPaper(a.student.rollNo,a.loadedExam);
+        }
+        return a;
       }
-
+      function checkActiveSession() {
+        if (state.loggedStudent && state.currentView!=='exam-canvas') resumeExam();
+      }
       function resumeExam() {
         try {
-          const raw = localStorage.getItem(STORAGE_ACTIVE_KEY);
-          if (!raw) return;
-          const session = JSON.parse(raw);
+          const session = getSession();
           if (!session) return;
-
+          state.attemptId = session.attemptId || crypto.randomUUID();
+          state.finishing = session.finishing || null;
           // Bug 1: Restore loaded exam state across refresh
           if (session.loadedExam) {
             state.loadedExam = session.loadedExam;
@@ -5917,6 +5860,10 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           state.tabSwitchCount = session.tabSwitchCount || 0;
           state.violationLog = session.violationLog || [];
           state.isSubmitted = false;
+          if (state.finishing || Date.now()>=state.deadlineTime) {
+            finalizeExamSubmission(state.finishing?.options || {forcedSubmission:true,reason:'DEADLINE_EXPIRED'});
+            return;
+          }
 
           document.getElementById('hudRollNo').textContent = state.student.rollNo;
           document.getElementById('hudStudentName').textContent = state.student.name;
@@ -6534,6 +6481,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         if (errEl) errEl.classList.add('hidden');
         syncHeaderUserPills();
         syncStudentAuthViewUI();
+        checkActiveSession();
         window.scrollTo({top:0});
       }
 
@@ -6706,6 +6654,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           postSubmissionTimeout = null;
         }
         if (silent || confirm("Sanitize this workstation for the next candidate?\n\nAll student credentials, temporary answers, and session records will be purged from this computer.")) {
+          clearActiveSession();
           state.loggedStudent = null;
           state.paper = null;
           state.studentAnswers = {};
@@ -6719,7 +6668,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
 
           try {
             localStorage.removeItem(STORAGE_STUDENT_SESSION);
-            localStorage.removeItem(STORAGE_ACTIVE_KEY);
+
             localStorage.removeItem('campusquiz_next_student_answers');
             localStorage.removeItem('campusquiz_next_draft_answers');
             Object.keys(sessionStorage).filter(key => key.startsWith('campusquiz_next_')).forEach(key => sessionStorage.removeItem(key));
@@ -6962,7 +6911,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
             }
 
             // Mandatory Cryptographic Package Checksum Verification (Flaw 4)
-            const expectedChecksum = sha256Sync(`${data.quizId}:${data.durationMinutes}:${data.maxTabSwitches || 3}:${JSON.stringify(data.questions)}`);
+            const expectedChecksum = sha256Sync(`${data.quizId}:${data.durationMinutes}:${data.maxTabSwitches ?? 3}:${JSON.stringify(data.questions)}`);
             if (!data.packageChecksum || data.packageChecksum !== expectedChecksum) {
               alert("Corrupted or Unverified Exam Package — Missing Integrity Checksum");
               if (input) input.value = '';
@@ -6997,25 +6946,34 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
                 options.push({ id: `opt_${options.length + 1}`, text: `Option ${String.fromCharCode(65 + options.length)}`, isCorrect: null });
               }
               return {
+
                 id: item.id || `q_${idx + 1}`,
+                code: item.code,
                 stem,
                 topic,
+
                 difficulty,
                 options,
                 explanation
               };
             });
 
+            if (!Number.isInteger(Number(data.durationMinutes)) || Number(data.durationMinutes)<1 ||
+                !Number.isFinite(data.marking?.positive ?? 1) || (data.marking?.positive ?? 1)<=0 ||
+                !Number.isFinite(data.marking?.negative ?? 0) || (data.marking?.negative ?? 0)<0 ||
+                new Set(normalizedQuestions.map(q=>q.id)).size!==normalizedQuestions.length ||
+                (data.window?.mode==='window' && !(Date.parse(data.window.end)>Date.parse(data.window.start))))
+              throw new Error('Invalid exam schedule, question IDs or marks.');
             state.loadedExam = {
               id: data.quizId || `loaded_${Date.now().toString(36)}`,
               title: data.title || file.name.replace(/\.[^/.]+$/, ""),
               subjectCode: data.subject || data.subjectCode || "ASSESSMENT",
               durationMinutes: parseInt(data.durationMinutes, 10) || 15,
               totalMarks: data.totalMarks || normalizedQuestions.length,
-              maxTabSwitches: data.maxTabSwitches || 3,
+              maxTabSwitches: data.maxTabSwitches ?? 3,
               marking: data.marking || { positive: 1.0, negative: 0.0, passPercentage: 40.0 },
               packageType: data.packageType || 'EXAM_SECURE',
-              submissionWebhook: data.submissionWebhook || null,
+              window:data.window, targetCohort:data.targetCohort,
               examSalt: data.examSalt || null,
               seedSalt: data.seedSalt || null,
               targetYears: data.targetYears || null,
@@ -7071,6 +7029,10 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       }
 
       function startExam() {
+        if (!state.loggedStudent || state.currentView==='exam-canvas') return;
+        if (getSession()) return resumeExam();
+        state.attemptId = crypto.randomUUID();
+        state.finishing = null;
         const rollInput = document.getElementById('inputRollNo');
         const nameInput = document.getElementById('inputStudentName');
         const branchSelect = document.getElementById('selectBranch');
@@ -7145,12 +7107,17 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         state.activeQuestionIndex = 0;
         state.studentAnswers = {};
         state.startTime = Date.now();
-        state.deadlineTime = state.startTime + (PILOT_EXAM.durationMinutes * 60 * 1000);
+        state.deadlineTime = Math.min(state.startTime + PILOT_EXAM.durationMinutes * 60000,winState.endTime ?? Infinity);
+        state.lastWallTime = state.lastPerfTime = null;
         state.tabSwitchCount = 0;
         state.violationLog = [];
         state.isSubmitted = false;
 
-        persistActiveSession();
+        if (!persistActiveSession()) {
+          state.paper = null;
+          if (document.fullscreenElement) document.exitFullscreen();
+          return;
+        }
 
         const hudRoll = document.getElementById('hudRollNo');
         const hudName = document.getElementById('hudStudentName');
@@ -7330,6 +7297,9 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       }
 
       function renderCurrentQuestion() {
+        const marks=PILOT_EXAM.marking?.positive ?? 1;
+        const penalty=PILOT_EXAM.marking?.negative || 0;
+        document.querySelectorAll('[data-mark-value]').forEach(el=>el.textContent=marks+(marks===1?' mark':' marks')+(penalty?' / −'+penalty:''));
         if (!state.paper || !state.paper.questions) return;
         const qIndex = state.activeQuestionIndex;
         const q = state.paper.questions[qIndex];
@@ -7427,6 +7397,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
 
       function selectOption(optionIndex) {
         if (!state.paper || state.isSubmitted) return;
+        if (Date.now()>=state.deadlineTime) return finalizeExamSubmission({forcedSubmission:true,reason:"DEADLINE_EXPIRED"});
         const q = state.paper.questions[state.activeQuestionIndex];
         if (!q || !q.shuffledOptions[optionIndex]) return;
 
@@ -7439,6 +7410,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
 
       function clearCurrentAnswer() {
         if (!state.paper || state.isSubmitted) return;
+        if (Date.now()>=state.deadlineTime) return finalizeExamSubmission({forcedSubmission:true,reason:"DEADLINE_EXPIRED"});
         const q = state.paper.questions[state.activeQuestionIndex];
         if (!q) return;
 
@@ -7628,16 +7600,19 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       }
 
       async function finalizeExamSubmission(options = {}) {
+        if (state.isSubmitted || !state.paper) return;
+        state.finishing ||= {at:Date.now(),options};
+        persistActiveSession();
         closeSubmitModal();
         acknowledgeIntegrityWarning();
 
         state.isSubmitted = true;
         cleanupIntegrityEngine();
 
-        const submissionDate = new Date();
+        const submissionDate = new Date(state.finishing.at);
         const submittedAtISO = submissionDate.toISOString();
         const startedAtISO = new Date(state.startTime || (Date.now() - 60000)).toISOString();
-        const timeTakenSeconds = Math.max(1, Math.round((submissionDate.getTime() - (state.startTime || (Date.now() - 60000))) / 1000));
+        const timeTakenSeconds = Math.max(1, Math.round((Math.min(submissionDate.getTime(),state.deadlineTime) - (state.startTime || (Date.now() - 60000))) / 1000));
         const durationMin = Math.floor(timeTakenSeconds / 60);
         const durationRemSec = timeTakenSeconds % 60;
         const timeSpentStr = `${String(durationMin).padStart(2, '0')}m ${String(durationRemSec).padStart(2, '0')}s`;
@@ -7684,7 +7659,8 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           });
         });
 
-        const percentage = Number(((score / totalQuestions) * 100).toFixed(2));
+        const maxMarks = totalQuestions * (PILOT_EXAM.marking?.positive ?? 1);
+        const percentage = Number((score * 100 / maxMarks).toFixed(2));
         const forcedSubmission = Boolean(options.forcedSubmission);
         const forcedReason = options.reason || null;
 
@@ -7699,6 +7675,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
 
         const resultPayload = {
           schemaVersion: "1.0",
+          attemptId: state.attemptId,
           institution: "Avanthi Institute of Engineering & Technology",
           quizId: examId,
           quizTitle: examTitle,
@@ -7713,7 +7690,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           },
           performance: {
             score: isSealedExam ? 0 : score,
-            maxMarks: totalQuestions,
+            maxMarks, totalQuestions,
             percentage: isSealedExam ? 0 : percentage,
             answeredCount: answeredCount,
             unansweredCount: unansweredCount,
@@ -7737,17 +7714,16 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         resultPayload.breakdown = breakdownItems;
         state.lastResultPayload = resultPayload;
 
-        renderResultView(resultPayload);
-
-        try { supabaseSyncSubmission(resultPayload); } catch (e) {}
-
-        saveAttemptToStorage({
+        const sink = readSink();
+        const attempt = {
+          delivery: sink ? {destinationId:sink.destinationId,stage:'pending',tries:0,next:Date.now()+Math.random()*8000} : null,
+          maxMarks, quizTitle:examTitle,
           timestamp: submittedAtISO,
           quizId: examId,
           rollNo: state.student.rollNo,
           name: state.student.name,
           branch: `${state.student.branch} (${state.student.section})`,
-          score: isSealedExam ? `${answeredCount} / ${totalQuestions} (Sealed)` : `${score} / ${totalQuestions}`,
+          score: isSealedExam ? `${answeredCount} / ${totalQuestions} (Sealed)` : `${score} / ${maxMarks}`,
           percentage: isSealedExam ? 'Sealed' : `${percentage.toFixed(2)}%`,
           timeSpent: timeSpentStr,
           tabSwitches: state.tabSwitchCount,
@@ -7755,27 +7731,15 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           seedHash: state.paper ? state.paper.seed : 'N/A',
           isSealed: isSealedExam,
           resultPayload: resultPayload
-        });
-
-        // Flaw 10: Persistent Double-Submission Registry
+        };
+        let saved;
         try {
-          const reg = getUserRegistry();
-          const studentRoll = state.student.rollNo ? state.student.rollNo.toUpperCase() : '';
-          if (reg && reg.students && reg.students[studentRoll]) {
-            if (!Array.isArray(reg.students[studentRoll].completedExams)) {
-              reg.students[studentRoll].completedExams = [];
-            }
-            if (!reg.students[studentRoll].completedExams.includes(examId)) {
-              reg.students[studentRoll].completedExams.push(examId);
-            }
-            saveUserRegistry(reg);
-          }
-        } catch (e) {
-          console.warn("Could not record completed exam in registry:", e);
-        }
-
-        dispatchCloudWebhook(resultPayload);
-        clearActiveSession();
+          saved = await saveAttemptToStorage(attempt);
+          clearActiveSession();
+        } catch (error) { console.warn('Attempt storage unavailable',error); }
+        renderResultView(saved?.resultPayload || resultPayload);
+        if (!saved) byId('receipt').textContent='Storage error. Download your result now before closing this tab. Nothing has been sent.';
+        else if (saved.delivery) sendPending();
         updateAttemptsCounter();
         switchView('exam-result');
       }
@@ -7783,10 +7747,14 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       function renderResultView(payload) {
         if (!payload) return;
         state.lastResultPayload = payload;
+        byId('retrySend').hidden = true;
+        byId('receipt').textContent = 'Saved on this device.';
+        const receipt = Journal.list().find(a=>a.resultPayload?.attemptId===payload.attemptId && payload.attemptId);
+        if (receipt) deliveryStatus(receipt);
 
         const isSealedExam = Boolean(payload.isSealedExam);
         const score = payload.performance ? payload.performance.score : (payload.score || 0);
-        const totalQuestions = payload.performance ? payload.performance.maxMarks : (payload.totalQuestions || 5);
+        const totalQuestions = payload.performance ? (isSealedExam ? payload.performance.totalQuestions ?? payload.performance.maxMarks : payload.performance.maxMarks) : (payload.totalQuestions || 5);
         const percentage = payload.performance ? payload.performance.percentage : parseFloat(payload.percentage || 0);
         const answeredCount = payload.performance ? (payload.performance.answeredCount !== undefined ? payload.performance.answeredCount : Object.keys(payload.selectedOptions || {}).length) : 0;
         const rollNo = payload.student ? (payload.student.rollNumber || payload.student.rollNo) : (payload.rollNo || '');
@@ -7998,35 +7966,19 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
       }
 
       function closeAssessmentAndReturn() {
-        clearActiveSession();
+        if (!Journal.list().some(r=>r.resultPayload?.attemptId===state.lastResultPayload?.attemptId) &&
+            !confirm('Result not saved. Download it first. Leave the result page?')) return;
         state.paper = null;
         state.isSubmitted = false;
         state.studentAnswers = {};
+        state.loadedExam = null;
+        loadActiveExam();
+        syncStudentAuthViewUI();
         switchView('student-auth');
       }
 
-      function getStoredAttempts() {
-        try {
-          const raw = localStorage.getItem(STORAGE_ATTEMPTS_KEY) || localStorage.getItem(STORAGE_GRADEBOOK_KEY);
-          return raw ? JSON.parse(raw) : [];
-        } catch (e) {
-          console.error("Local storage read error", e);
-          return [];
-        }
-      }
-
-      function saveAttemptToStorage(attempt) {
-        try {
-          const existing = getStoredAttempts();
-          existing.unshift(attempt);
-          const serialized = JSON.stringify(existing);
-          localStorage.setItem(STORAGE_ATTEMPTS_KEY, serialized);
-          localStorage.setItem(STORAGE_GRADEBOOK_KEY, serialized);
-        } catch (e) {
-          console.error("Local storage write error", e);
-        }
-      }
-
+      function getStoredAttempts() { return Journal.list(); }
+      async function saveAttemptToStorage(attempt) { return Journal.add(attempt); }
       function updateAttemptsCounter() {
         const attempts = getStoredAttempts();
         const counterEl = document.getElementById('statAttemptsCount');
@@ -8098,9 +8050,9 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
         document.body.removeChild(link);
       }
 
-      function clearGradebook() {
+      async function clearGradebook() {
         if (confirm("Are you sure you want to clear all stored examination records from local storage? This cannot be undone.")) {
-          localStorage.removeItem(STORAGE_GRADEBOOK_KEY);
+          await Journal.clear();
           renderGradebookTable();
           updateAttemptsCounter();
           renderFacultyDashboard();
@@ -8196,7 +8148,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           <div class="p-3.5 rounded-lg bg-surface-950 border border-surface-800 text-xs space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="font-mono font-bold text-zinc-300">Item ${i + 1} &bull; ${q.id} (${q.topic})</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono">1.0 Mark</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-mono" data-mark-value>1 mark</span>
             </div>
             <p class="text-zinc-200 font-medium">${escapeHTML(q.stem)}</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[11px] pt-1">
@@ -8732,7 +8684,7 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           if (typeof rawOptions[0] === 'string') {
             options = rawOptions.slice(0, 4).map((text, oIdx) => {
               const letter = String.fromCharCode(65 + oIdx);
-              const isCorrect = correctLetter ? String(correctLetter).toUpperCase() === letter : oIdx === 0;
+              const isCorrect = correctLetter ? String(correctLetter).toUpperCase() === letter : false;
               return { id: `opt_${oIdx + 1}`, text: String(text).trim(), isCorrect };
             });
           } else if (typeof rawOptions[0] === 'object') {
@@ -8744,21 +8696,8 @@ UNIT II: RECURSION, SEARCHING & ASYMPTOTIC COMPLEXITY
           }
         }
 
-        // Fallback options if missing or malformed
-        if (options.length < 4) {
-          options = [
-            { id: "opt_1", text: "Option A (Foundational assertion)", isCorrect: true },
-            { id: "opt_2", text: "Option B (Plausible distractor)", isCorrect: false },
-            { id: "opt_3", text: "Option C (Edge case discrepancy)", isCorrect: false },
-            { id: "opt_4", text: "Option D (Boundary violation)", isCorrect: false }
-          ];
-        }
-
-        // Ensure exactly one option is marked correct
-        const correctCount = options.filter(o => o.isCorrect).length;
-        if (correctCount !== 1) {
-          options.forEach((o, i) => { o.isCorrect = (i === 0); });
-        }
+        if (options.length!==4 || options.filter(o=>o.isCorrect).length!==1 || options.some(o=>!o.text))
+          throw new Error('Question '+(idx+1)+' needs four options and exactly one correct answer.');
 
         return {
           id,
@@ -8857,10 +8796,12 @@ Syllabus Core:
           progressEl.style.width = "90%";
 
           const validatedQuestions = repairAndParseJson(rawGenerated);
+          if (validatedQuestions.length!==totalQ || new Set(validatedQuestions.map(q=>q.stem.toLowerCase())).size!==totalQ)
+            throw new Error('Incomplete or duplicate questions. Your previous quiz is unchanged.');
 
           // Populate Curated Canvas
+          localStorage.setItem(STORAGE_CURATED_QUESTIONS, JSON.stringify(validatedQuestions));
           state.curatedQuestions = validatedQuestions;
-          localStorage.setItem(STORAGE_CURATED_QUESTIONS, JSON.stringify(state.curatedQuestions));
 
           const totalLatency = Math.round(performance.now() - startTime);
           progressEl.style.width = "100%";
@@ -8889,6 +8830,7 @@ Syllabus Core:
         const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
           encodeURIComponent(model.replace(/^models\//,'')) + ':generateContent';
         const res = await fetch(url, {
+            signal:AbortSignal.timeout(90000),
           method: 'POST',
           headers: {'Content-Type':'application/json','x-goog-api-key':key},
           body: JSON.stringify({
@@ -8930,6 +8872,7 @@ Syllabus Core:
           });
 
           const res = await fetch(endpoint, {
+            signal:AbortSignal.timeout(90000),
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -8999,6 +8942,7 @@ Output Format Schema (STRICT JSON ONLY):
         }
 
         const res = await fetch(endpoint, {
+            signal:AbortSignal.timeout(90000),
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -9875,7 +9819,7 @@ Output Format Schema (STRICT JSON ONLY):
         if (posInput) posInput.value = (PILOT_EXAM.marking?.positive || 1.0).toFixed(1);
         if (negInput) negInput.value = (PILOT_EXAM.marking?.negative || 0.0).toFixed(2);
         if (passInput) passInput.value = String(PILOT_EXAM.marking?.passPercentage || 40);
-        if (tolInput) tolInput.value = String(PILOT_EXAM.maxTabSwitches || 3);
+        if (tolInput) tolInput.value = String(PILOT_EXAM.maxTabSwitches ?? 3);
 
         // Prepopulate window dates (default 1 hour from now for 2 hours)
         const now = new Date();
@@ -9898,7 +9842,7 @@ Output Format Schema (STRICT JSON ONLY):
         const immText = document.getElementById('schedImmutabilityText');
         if (attempts.length > 0) {
           immNotice.classList.remove('hidden');
-          immText.textContent = `${attempts.length} student attempt(s) already recorded for this quiz. Deploying will create version v1.1 to preserve existing gradebook integrity.`;
+          immText.textContent = `${attempts.length} student attempt(s) already recorded for this quiz. Scheduling creates a new exam ID to preserve existing gradebook integrity.`;
         } else {
           immNotice.classList.add('hidden');
         }
@@ -10040,7 +9984,7 @@ Output Format Schema (STRICT JSON ONLY):
         const posMarks = parseFloat(document.getElementById('schedPositiveMarks').value) || 1.0;
         const negMarks = parseFloat(document.getElementById('schedNegativeMarks').value) || 0.0;
         const passPct = parseFloat(document.getElementById('schedPassPercentage').value) || 40.0;
-        const maxSwitches = parseInt(document.getElementById('schedMaxTabSwitches').value, 10) || 3;
+        const maxSwitches = Number(byId('schedMaxTabSwitches').value);
 
         const modeRadios = document.getElementsByName('schedModeRadio');
         let windowMode = 'window';
@@ -10068,20 +10012,15 @@ Output Format Schema (STRICT JSON ONLY):
           endIso = endDate.toISOString();
         }
 
-        // Immutability Guard: Check for past attempts
-        let newQuizId = PILOT_EXAM.id;
-        const pastAttempts = getStoredAttempts().filter(a => a.quizId === PILOT_EXAM.id);
-        if (pastAttempts.length > 0) {
-          // Bump version
-          newQuizId = `${PILOT_EXAM.id.replace(/_v\d+(\.\d+)?$/, '')}_v1.1`;
-        }
-
-        PILOT_EXAM = {
+        if (!validPaper()) return;
+        const newQuizId='exam_'+crypto.randomUUID();
+        const nextExam = {
+          id:newQuizId, examSecret:generateQuizSecret(),
           packageVersion: "1.0",
           packageType: "EXAM_SECURE",
           institution: "Avanthi Institute of Engineering & Technology",
           quizId: newQuizId,
-          version: pastAttempts.length > 0 ? "1.1" : "1.0",
+          version:"1.0",
           title: title || "Scheduled Examination",
           subjectCode: subjectCode || "CS301PC",
           unit: "Institutional Examination Session",
@@ -10107,13 +10046,11 @@ Output Format Schema (STRICT JSON ONLY):
           questions: JSON.parse(JSON.stringify(state.curatedQuestions))
         };
 
-        try {
-          localStorage.setItem(STORAGE_ACTIVE_EXAM, JSON.stringify(PILOT_EXAM));
-          // Reset student attempt session for clean attempt
-          localStorage.removeItem(STORAGE_ACTIVE_KEY);
-        } catch (e) {
-          console.error("Storage error:", e);
-        }
+        if (!safeLocalStorageSet(STORAGE_ACTIVE_EXAM, JSON.stringify(nextExam))) return;
+        PILOT_EXAM = state.loadedExam = nextExam;
+        byId('aiQuizTitle').value=nextExam.title;
+        byId('aiSubjectCode').value=nextExam.subjectCode;
+        byId('aiDurationInput').value=duration;
 
         syncActiveExamToUI();
         if (typeof updateCohortEligibilityUI === 'function') updateCohortEligibilityUI();
@@ -10121,7 +10058,7 @@ Output Format Schema (STRICT JSON ONLY):
         renderFacultyDashboard();
         closeExamScheduler();
 
-        showToast("Exam Scheduled & Deployed Live!", `${PILOT_EXAM.questions.length} questions activated with ${windowMode === 'window' ? 'strict datetime window' : 'immediate lab mode'}.`);
+        showToast('Scheduled on this device','Export the exam file for students on other devices. Keep the master key private.');
       }
 
       // --- Schedule Window State Enforcement ---
@@ -10145,7 +10082,7 @@ Output Format Schema (STRICT JSON ONLY):
             canTake: false,
             startTime
           };
-        } else if (now > endTime) {
+        } else if (now >= endTime) {
           const closedStr = new Date(endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           return {
             state: 'CLOSED',
@@ -10170,6 +10107,7 @@ Output Format Schema (STRICT JSON ONLY):
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+              parsed.id ||= parsed.quizId || 'legacy';
               PILOT_EXAM = parsed;
               state.loadedExam = parsed;
               const badgeEl = document.getElementById('studentLoadedExamBadge');
@@ -10235,6 +10173,20 @@ Output Format Schema (STRICT JSON ONLY):
           }
         }
       }
+      function validPaper() {
+        const qs=state.curatedQuestions;
+        if (!qs.length || new Set(qs.map(q=>q.id)).size!==qs.length ||
+            qs.some(q=>!q.stem.trim() || q.options.filter(o=>o.isCorrect).length!==1 ||
+              new Set(q.options.map(o=>o.id)).size!==q.options.length || q.options.some(o=>!o.text.trim()))) {
+          alert('Check that each question has unique IDs, filled options and one correct answer.');
+          return false;
+        }
+        return true;
+      }
+      function exportId() {
+        const qs=JSON.stringify(state.curatedQuestions);
+        return qs===JSON.stringify(PILOT_EXAM.questions) ? PILOT_EXAM.id : 'draft_'+sha256Sync(qs).slice(0,24);
+      }
 
       // --- Component C: Two-Tier Quiz Package Exporter ---
       function openExportModal() {
@@ -10254,13 +10206,14 @@ Output Format Schema (STRICT JSON ONLY):
 
       // Tier 1: Practice Package (.practice.json) - Contains Full Answer Key
       function exportPracticePackage() {
+        if (!validPaper()) return;
         closeExportModal();
 
-        const quizId = PILOT_EXAM.id || `quiz_${Date.now().toString(36)}`;
+        const quizId = exportId();
         const title = document.getElementById('aiQuizTitle')?.value.trim() || PILOT_EXAM.title || "Academic Practice Package";
         const subject = document.getElementById('aiSubjectCode')?.value.trim() || PILOT_EXAM.subjectCode || "CS301PC";
         const durationMinutes = parseInt(document.getElementById('aiDurationInput')?.value, 10) || PILOT_EXAM.durationMinutes || 30;
-        const maxTabSwitches = PILOT_EXAM.maxTabSwitches || 3;
+        const maxTabSwitches = PILOT_EXAM.maxTabSwitches ?? 3;
 
         const questionsWithAnswers = state.curatedQuestions.map(q => {
           const correctIdx = q.options.findIndex(o => o.isCorrect);
@@ -10268,6 +10221,7 @@ Output Format Schema (STRICT JSON ONLY):
           return {
             id: q.id,
             q: q.stem,
+            code:q.code,
             options: q.options.map(o => o.text),
             answer: answerLetter,
             explanation: q.explanation || "",
@@ -10310,6 +10264,7 @@ Output Format Schema (STRICT JSON ONLY):
 
       // Tier 2: Secure Examination Package (.exam.json) - ABSOLUTE AIR-GAP (Zero Answers)
       function exportSecureExamPackage() {
+        if (!validPaper()) return;
         closeExportModal();
 
         if (!PILOT_EXAM.id) {
@@ -10318,29 +10273,19 @@ Output Format Schema (STRICT JSON ONLY):
         if (!PILOT_EXAM.examSecret) {
           PILOT_EXAM.examSecret = generateQuizSecret();
         }
-        const quizId = PILOT_EXAM.id;
+        const quizId = exportId();
         const title = document.getElementById('aiQuizTitle')?.value.trim() || PILOT_EXAM.title || "Institutional Examination";
         const subject = document.getElementById('aiSubjectCode')?.value.trim() || PILOT_EXAM.subjectCode || "CS301PC";
         const durationMinutes = parseInt(document.getElementById('aiDurationInput')?.value, 10) || PILOT_EXAM.durationMinutes || 30;
-        const maxTabSwitches = PILOT_EXAM.maxTabSwitches || 3;
+        const maxTabSwitches = PILOT_EXAM.maxTabSwitches ?? 3;
         const secret = PILOT_EXAM.examSecret;
 
-        // Flaw 9: Embed configured submission webhook directly into package metadata
-        let webhookMeta = null;
-        try {
-          const rawWh = localStorage.getItem(STORAGE_WEBHOOK_KEY);
-          if (rawWh) {
-            const wh = JSON.parse(rawWh);
-            if (wh && wh.enabled && wh.url) {
-              webhookMeta = { url: wh.url, authHeader: wh.authHeader || '', enabled: true };
-            }
-          }
-        } catch (e) {}
 
         // CRITICAL SECURITY RULE (Flaw 11): Physically strip 'answer', 'isCorrect', and 'explanation'
         const strippedQuestions = state.curatedQuestions.map(q => ({
           id: q.id,
           stem: q.stem,
+            code:q.code,
           options: q.options.map(o => ({ id: o.id, text: o.text })), // Options without isCorrect
           difficulty: q.difficulty || "Medium",
           topic: q.topic || "Computer Science"
@@ -10362,18 +10307,18 @@ Output Format Schema (STRICT JSON ONLY):
           marking: PILOT_EXAM.marking || { positive: 1.0, negative: 0.0, passPercentage: 40.0 },
           examSalt: secret.substring(0, 16),      // Flaw 10: Checksum signature salt
           seedSalt: secret.substring(16, 24),     // Flaw 12: PRNG shuffling secret
-          webhookUrl: webhookMeta?.url || null,   // Embedded webhook url
-          submissionWebhook: webhookMeta,         // Embedded submission webhook
+          targetCohort:PILOT_EXAM.targetCohort, targetSections:PILOT_EXAM.targetSections,
           exportedAt: new Date().toISOString(),
           questions: strippedQuestions
         };
 
         downloadJsonFile(payload, `${subject}_${quizId}.exam.json`);
-        showToast("Secure Exam Exported", "Answers completely stripped. Webhook & cryptographic salts embedded.");
+        showToast('Exam exported','Answer keys and webhook settings excluded. Export the matching master key now.');
       }
 
       // Tier 3: Faculty Master Key (.key.json) - Kept Strictly on Professor's Computer
       function exportFacultyMasterKey() {
+        if (!validPaper()) return;
         closeExportModal();
 
         if (!PILOT_EXAM.id) {
@@ -10382,7 +10327,7 @@ Output Format Schema (STRICT JSON ONLY):
         if (!PILOT_EXAM.examSecret) {
           PILOT_EXAM.examSecret = generateQuizSecret();
         }
-        const quizId = PILOT_EXAM.id;
+        const quizId = exportId();
         const title = document.getElementById('aiQuizTitle')?.value.trim() || PILOT_EXAM.title || "Examination Key";
         const subject = document.getElementById('aiSubjectCode')?.value.trim() || PILOT_EXAM.subjectCode || "CS301PC";
         const secret = PILOT_EXAM.examSecret;
@@ -10657,6 +10602,7 @@ Output Format Schema (STRICT JSON ONLY):
       function getAllResults() {
         const localAttempts = getStoredAttempts().map(a => ({
           ...a,
+          score:a.isSealed ? 'Sealed' : String(a.resultPayload?.performance?.score ?? a.score),
           sourceType: 'local',
           tamperVerified: true
         }));
@@ -10733,6 +10679,7 @@ Output Format Schema (STRICT JSON ONLY):
                 const payload = JSON.parse(e.target.result);
                 if (payload && payload.student && payload.performance) {
                   const verified = await verifyResultChecksum(payload);
+                  if (!verified || state.importedAttempts.some(r=>r.fullPayload?.checksum===payload.checksum)) throw new Error('Invalid or duplicate result');
                   const formatted = formatPayloadToRecord(payload, verified, file.name);
                   state.importedAttempts.push(formatted);
                   validImported++;
@@ -10768,8 +10715,8 @@ Output Format Schema (STRICT JSON ONLY):
         try {
           // Bug 7: Prioritize facultyMasterSalt || activeMasterKey salt || PILOT_EXAM salt over untrusted payload
           const salt = facultyMasterSalt ||
-            (state.activeMasterKey ? (state.activeMasterKey.salt || state.activeMasterKey.examSalt) : '') ||
-            (PILOT_EXAM ? PILOT_EXAM.examSalt : '') ||
+            (state.activeMasterKey?.quizId===payload.quizId ? state.activeMasterKey?.examSalt : null) ||
+            (PILOT_EXAM?.id===payload.quizId ? PILOT_EXAM.examSalt : '') ||
             payload.examSalt ||
             '';
           const expected = await computeSignature(
@@ -10797,6 +10744,7 @@ Output Format Schema (STRICT JSON ONLY):
 
         return {
           timestamp: payload.timing?.submittedAt || new Date().toISOString(),
+          quizId:payload.quizId,quizTitle:payload.quizTitle,
           rollNo: payload.student?.rollNumber || "UNKNOWN",
           name: payload.student?.name || "Anonymous",
           branch: `${payload.student?.branch || 'CSE'} \u2022 ${payload.student?.section || 'Sec A'}`,
@@ -10858,12 +10806,12 @@ Output Format Schema (STRICT JSON ONLY):
         if (!file) return;
 
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = async (e) => {
           try {
             const keyData = JSON.parse(e.target.result);
             if (!keyData.keys) throw new Error("Invalid Faculty Master Key file: 'keys' mapping missing.");
 
-            const allRecords = getAllResults();
+            const allRecords = structuredClone(getAllResults());
             if (allRecords.length === 0) {
               alert("No student results currently in Gradebook. Please batch-import student result files first.");
               return;
@@ -10928,8 +10876,9 @@ Output Format Schema (STRICT JSON ONLY):
                   });
                 }
 
-                const pct = totalQ > 0 ? Number(((score / totalQ) * 100).toFixed(2)) : 0;
-                rec.score = `${score} / ${totalQ}`;
+                rec.maxMarks = totalQ*posMark;
+                const pct = rec.maxMarks ? Number((score*100/rec.maxMarks).toFixed(2)) : 0;
+                rec.score = String(score);
                 rec.percentage = `${pct}%`;
                 rec.percentageNum = pct;
                 rec.isVerified = true;
@@ -10937,6 +10886,7 @@ Output Format Schema (STRICT JSON ONLY):
                 rec.isSealed = false;
                 if (!payload.performance) payload.performance = {};
                 payload.performance.score = score;
+                payload.performance.maxMarks=rec.maxMarks;
                 payload.performance.percentage = pct;
                 payload.performance.correctCount = correctCount;
                 payload.performance.incorrectCount = incorrectCount;
@@ -10963,9 +10913,7 @@ Output Format Schema (STRICT JSON ONLY):
 
             const localUpdated = allRecords.filter(r => r.sourceType === 'local');
             if (localUpdated.length > 0) {
-              const localSerialized = JSON.stringify(localUpdated);
-              localStorage.setItem(STORAGE_ATTEMPTS_KEY, localSerialized);
-              localStorage.setItem(STORAGE_GRADEBOOK_KEY, localSerialized);
+              await Journal.update(localUpdated);
             }
             renderResultsHub();
             if (typeof showToast === 'function') {
@@ -11588,13 +11536,12 @@ Output Format Schema (STRICT JSON ONLY):
         }
       }
 
-      function clearAllResults() {
+      async function clearAllResults() {
         if (!confirm("Are you sure you want to clear all student examination records from this browser? This action cannot be undone.")) return;
-        localStorage.removeItem(STORAGE_GRADEBOOK_KEY);
-        localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
+        await Journal.clear();
         localStorage.removeItem(STORAGE_IMPORTED_RESULTS_KEY);
         state.importedAttempts = [];
-        state.curatedQuestions = [];
+
         renderResultsHub();
         renderFacultyDashboard();
         showToast("Records Cleared", "All marksheet data wiped cleanly.");
@@ -11642,6 +11589,9 @@ Output Format Schema (STRICT JSON ONLY):
         };
 
         try {
+          if (config.enabled && new URL(config.url).protocol !== 'https:') throw new Error('Enter an HTTPS webhook URL.');
+          const prev = JSON.parse(localStorage.getItem(STORAGE_WEBHOOK_KEY));
+          config.destinationId = prev?.url===config.url && prev.destinationId || crypto.randomUUID();
           localStorage.setItem(STORAGE_WEBHOOK_KEY, JSON.stringify(config));
           showToast("Webhook Settings Saved", "Cloud sync configuration stored locally.");
         } catch (e) {
@@ -11710,67 +11660,71 @@ Output Format Schema (STRICT JSON ONLY):
       }
 
       // Resilient Student Submission Logic (0 to 8s Jitter + Exponential Backoff)
-      async function dispatchCloudWebhook(resultPayload) {
-        let config = null;
-        if (state.loadedExam && state.loadedExam.submissionWebhook && state.loadedExam.submissionWebhook.url) {
-          config = state.loadedExam.submissionWebhook;
-        } else if (PILOT_EXAM && PILOT_EXAM.submissionWebhook && PILOT_EXAM.submissionWebhook.url) {
-          config = PILOT_EXAM.submissionWebhook;
-        } else if (PILOT_EXAM && PILOT_EXAM.webhookUrl) {
-          config = { url: PILOT_EXAM.webhookUrl, enabled: true };
-        } else {
-          try {
-            const raw = localStorage.getItem(STORAGE_WEBHOOK_KEY);
-            if (raw) config = JSON.parse(raw);
-          } catch (e) {}
-        }
-
-        if (!config || !config.enabled || !config.url) return;
-
-        // Randomized jitter between 0 and 8000 ms to disperse concurrent hits
-        const jitterMs = Math.floor(Math.random() * 8000);
-        await new Promise(r => setTimeout(r, jitterMs));
-
-        let attempts = 0;
-        let success = false;
-        while (attempts < 3 && !success) {
-          attempts++;
-          try {
-            const headers = { 'Content-Type': 'application/json' };
-            if (config.authHeader) {
-              headers['Authorization'] = config.authHeader;
-              headers['apikey'] = config.authHeader.replace(/^Bearer\s+/i, '');
-            }
-
-            const res = await fetch(config.url, {
-              method: 'POST',
-              headers,
-              body: JSON.stringify(resultPayload)
-            });
-
-            if (res.ok) {
-              success = true;
-              console.log("Cloud webhook sync successful on attempt", attempts);
-            } else {
-              throw new Error(`HTTP ${res.status}`);
-            }
-          } catch (e) {
-            console.warn(`Webhook attempt ${attempts} error:`, e);
-            if (attempts < 3) {
-              await new Promise(r => setTimeout(r, Math.pow(2, attempts) * 1000));
+      function readSink() {
+        try {
+          const c = JSON.parse(localStorage.getItem(STORAGE_WEBHOOK_KEY));
+          if (c?.enabled && c.destinationId && new URL(c.url).protocol==='https:') return c;
+        } catch {}
+      }
+      function deliveryStatus(row) {
+        if (state.lastResultPayload?.attemptId!==row.resultPayload.attemptId) return;
+        const stage=row.delivery?.stage;
+        byId('receipt').textContent = 'Saved on this device. '+({
+          pending:'Waiting to send to the webhook.', sent:'Webhook acknowledged receipt.',
+          failed:'Delivery failed. Check settings or download the result.'
+        }[stage] || 'Download the result to share it with faculty.');
+        byId('retrySend').hidden = !['pending','failed'].includes(stage);
+      }
+      let timer;
+      async function flushQueue() {
+        if (!navigator.onLine) return;
+        clearTimeout(timer);
+        await Journal.refresh();
+        for (const row of Journal.list()) {
+          const d=row.delivery;
+          if (d?.stage!=='pending' || d.next>Date.now()) continue;
+          const sink=readSink();
+          if (sink?.destinationId!==d.destinationId) d.stage='failed';
+          else {
+            let delay=0;
+            try {
+              const headers={'Content-Type':'application/json'};
+              if (sink.authHeader) {
+                headers.Authorization=sink.authHeader;
+                headers.apikey=sink.authHeader.replace(/^Bearer\s+/i,'');
+              }
+              const res=await fetch(sink.url,{method:'POST',headers,body:JSON.stringify(row.resultPayload),signal:AbortSignal.timeout(15000)});
+              if (res.ok) d.stage='sent';
+              else if (![408,429].includes(res.status) && res.status<500) d.stage='failed';
+              delay=Number(res.headers.get('Retry-After'))*1000 || 0;
+            } catch {}
+            if (d.stage==='pending') {
+              if (++d.tries>=6) d.stage='failed';
+              d.next=Date.now()+Math.max(delay,1000*2**d.tries+Math.random()*2000);
             }
           }
+          await Journal.update([row],true);
+          deliveryStatus(row);
         }
-
-        if (!success) {
-          // Store in pending queue if offline or failed
-          try {
-            const pending = JSON.parse(localStorage.getItem(STORAGE_PENDING_SYNC_KEY) || '[]');
-            pending.push(resultPayload);
-            localStorage.setItem(STORAGE_PENDING_SYNC_KEY, JSON.stringify(pending));
-          } catch (e) {}
-        }
+        const next=Journal.list().filter(r=>r.delivery?.stage==='pending').map(r=>r.delivery.next);
+        if (next.length) timer=setTimeout(sendPending,Math.max(500,Math.min(...next)-Date.now()));
       }
+      function sendPending() {
+        const job=navigator.locks ? navigator.locks.request('campusquiz-next-delivery',flushQueue) : flushQueue();
+        job.catch(e=>console.warn('Could not update delivery',e));
+      }
+      async function retrySend() {
+        if (!navigator.onLine) return showToast('Offline','Reconnect to send your result.',false);
+        const r=Journal.list().find(a=>a.resultPayload?.attemptId===state.lastResultPayload?.attemptId);
+        if (!r?.delivery || r.delivery.stage==='sent') return;
+        if (r.delivery.stage==='failed') {
+          Object.assign(r.delivery,{stage:'pending',tries:0,next:0});
+          await Journal.update([r],true);
+        }
+        deliveryStatus(r);
+        sendPending();
+      }
+
 
 
       // -----------------------------------------------------------------------
@@ -11788,7 +11742,8 @@ Output Format Schema (STRICT JSON ONLY):
         }
       }
 
-      function init() {
+      async function init() {
+        await Journal.open();
         applyDemoModeUI();
         document.querySelectorAll?.('button[onclick*="togglePasswordVisibility"]').forEach(btn=>btn.setAttribute('aria-label',btn.closest('.key-field') ? 'Show or hide API key' : 'Show or hide password'));
         try {
@@ -11813,8 +11768,11 @@ Output Format Schema (STRICT JSON ONLY):
 
         updateAttemptsCounter();
         setupKeyboardNavigation();
-        checkActiveSession();
         checkActiveAuthSession();
+        checkActiveSession();
+        window.addEventListener('online',sendPending);
+        sendPending();
+
 
         if (window.lucide && typeof lucide.createIcons === 'function') {
           lucide.createIcons();
@@ -11822,7 +11780,7 @@ Output Format Schema (STRICT JSON ONLY):
       }
 
       return {
-        init,
+        init, retrySend,
         refreshHistory,
         renderHistory,
         toggleTheme,

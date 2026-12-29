@@ -1,19 +1,13 @@
 // Cache only static app assets. Student profiles, submissions and API traffic must bypass this cache.
-const CACHE_NAME = 'campusquiz-next-ai-v5';
+const CACHE_NAME = 'campusquiz-next-ai-v6';
 const shell = ['./', './index.html', './portal.css?v=5', './assets/campus-real.webp', './assets/college-logo.png', './assets/dm-sans.ttf'];
-const libraries = [
-  'https://cdn.tailwindcss.com',
-  'https://unpkg.com/lucide@latest',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
-];
+const libraries = ['./assets/utilities.css?v=6','./assets/icons.js?v=6','./journal.js?v=6'];
 const assets = new Set([...shell,...libraries].map(path => new URL(path,self.registration.scope).href));
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(shell);
-    await Promise.allSettled(libraries.map(url => cache.add(url)));
+    await cache.addAll([...shell,...libraries]);
     await self.skipWaiting();
   })());
 });
